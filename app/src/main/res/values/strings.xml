@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">মেসের হিসাব</string>
+    <string name="app_subtitle">Messer Hisab</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_expenses">খরচ / বাজার</string>
+    <string name="nav_meals">মিল হিসাব</string>
+    <string name="nav_settings">Settings</string>
+    <string name="onboarding_title">মেসের হিসাব-এ স্বাগতম</string>
+    <string name="onboarding_subtitle">আপনার মেস বা হোস্টেলের দৈনিক বাজার, মিল ও হিসাব সহজেই পরিচালনা করুন।</string>
+    <string name="label_user_name">আপনার নাম (User Name)</string>
+    <string name="label_mobile_number">মোবাইল নম্বর (Mobile Number)</string>
+    <string name="btn_continue">Continue</string>
+    <string name="empty_team_message">এখনও কোনো Team তৈরি করা হয়নি</string>
+    <string name="btn_create_team">Create Team</string>
+    <string name="empty_period_message">আগে একটি Meal &amp; Expenses period তৈরি করুন</string>
+    <string name="section_monthly_periods">Monthly Meal &amp; Expenses</string>
+    <string name="btn_add_expenses">+ Add Expenses</string>
+    <string name="btn_add_market">বাজার যোগ করুন</string>
+    <string name="btn_add_meal">+ মিল যোগ করুন</string>
+    <string name="btn_who_deposited">কে কত টাকা জমা দিয়েছে</string>
+    <string name="btn_export_pdf">Export to PDF</string>
+    <string name="developer_name">Developer: Soumajit Maity</string>
+    <string name="help_me_message">আপনারা চাইলে আমাকে ₹5 থেকে ₹10 দিয়ে support করতে পারেন। আপনাদের ছোট্ট contribution আমাকে এই app আরও ভালো করতে সাহায্য করবে। ❤️</string>
+</resources>
