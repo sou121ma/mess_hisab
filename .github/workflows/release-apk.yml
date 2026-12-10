@@ -80,6 +80,16 @@ jobs:
             echo "STORE_PASSWORD=$RELEASE_STORE_PASSWORD" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$RELEASE_KEY_PASSWORD" >> "$GITHUB_ENV"
             echo "signing_mode=Configured Repository Keystore" >> "$GITHUB_OUTPUT"
+          elif [ -f debug.keystore.base64 ]; then
+            # Reuse the project keystore registered in app/google-services.json so Google Sign-In SHA-1 matches
+            base64 -d debug.keystore.base64 > my-upload-key.jks
+            keytool -changealias -keystore my-upload-key.jks \
+              -alias androiddebugkey -destalias upload \
+              -storepass android -keypass android
+            echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=android" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=android" >> "$GITHUB_ENV"
+            echo "signing_mode=Project Registered Keystore (Firebase SHA-1 Matched)" >> "$GITHUB_OUTPUT"
           else
             FALLBACK_PASS="messerhisab-release-key"
             keytool -genkeypair -v -keystore my-upload-key.jks \

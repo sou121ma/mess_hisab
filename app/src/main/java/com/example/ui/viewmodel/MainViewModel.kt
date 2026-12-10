@@ -495,7 +495,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }.onFailure { err ->
                 if (err !is androidx.credentials.exceptions.GetCredentialCancellationException) {
-                    _toastEvents.tryEmit("Google Sign-In ব্যর্থ হয়েছে")
+                    val detail = err.localizedMessage?.takeIf { it.isNotBlank() }?.take(120)
+                    val msg = if (detail != null) {
+                        "Google Sign-In ব্যর্থ হয়েছে: $detail"
+                    } else {
+                        "Google Sign-In ব্যর্থ হয়েছে"
+                    }
+                    _toastEvents.tryEmit(msg)
                 }
                 onComplete(false)
             }

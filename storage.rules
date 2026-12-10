@@ -5,7 +5,7 @@ service firebase.storage {
     // Only allow access to the single fixed backup file path.
     // Public read-only access for the companion website;
     // authenticated Android app users only for overwriting the JSON backup.
-    match /backups/MesserHisab_Backup_December_2026.json {
+    match /backups/MesserHisab_Backup.json {
       allow read: if true;
       allow create, update: if request.auth != null
           && request.auth.token.email_verified == true

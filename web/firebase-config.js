@@ -5,7 +5,7 @@
  * - Contains ONLY public Firebase Web client routing metadata (projectId, storageBucket).
  * - NEVER place Firebase Admin SDK credentials or private service account keys here.
  * - Write protection is enforced server-side in `storage.rules`:
- *     - Public visitors can ONLY read `backups/MesserHisab_Backup_December_2026.json`.
+ *     - Public visitors can ONLY read `backups/MesserHisab_Backup.json`.
  *     - Only authenticated Android app users can overwrite the single backup file.
  * - No database (Firestore, Realtime DB, SQL, MongoDB) is used.
  */
@@ -13,7 +13,7 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getStorage, ref, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
-export const BACKUP_FILE_NAME = "MesserHisab_Backup_December_2026.json";
+export const BACKUP_FILE_NAME = "MesserHisab_Backup.json";
 export const BACKUP_STORAGE_PATH = `backups/${BACKUP_FILE_NAME}`;
 
 /**
@@ -68,7 +68,7 @@ function initFirebaseStorage() {
 
 /**
  * Retrieves the single fixed JSON backup file from Firebase Storage:
- *   backups/MesserHisab_Backup_December_2026.json
+ *   backups/MesserHisab_Backup.json
  *
  * Uses cache-busting query params + `cache: "no-store"` so every refresh fetches
  * the latest overwritten file immediately after the Android app uploads an update.

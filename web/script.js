@@ -2,7 +2,7 @@
  * মেসের হিসাব (Messer Hisab) — Read-Only Responsive Web Dashboard
  * Pure Vanilla JavaScript (ES Module) — No frameworks, no database, no mock data.
  *
- * Reads the single JSON backup from Firebase Storage (`backups/MesserHisab_Backup_December_2026.json`)
+ * Reads the single JSON backup from Firebase Storage (`backups/MesserHisab_Backup.json`)
  * and reproduces the exact Android FinancialCalculator.kt logic.
  */
 

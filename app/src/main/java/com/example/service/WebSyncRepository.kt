@@ -21,7 +21,7 @@ class WebSyncRepository private constructor(
     })
 
     companion object {
-        const val FIXED_BACKUP_FILE_NAME = "MesserHisab_Backup_December_2026.json"
+        const val FIXED_BACKUP_FILE_NAME = "MesserHisab_Backup.json"
         const val FIXED_STORAGE_PATH = "backups/$FIXED_BACKUP_FILE_NAME"
         private const val TAG = "WebSyncRepository"
     }
@@ -32,7 +32,7 @@ class WebSyncRepository private constructor(
 
     /**
      * Uploads the latest Messer Hisab JSON backup directly to Firebase Storage at
-     * `backups/MesserHisab_Backup_December_2026.json`.
+     * `backups/MesserHisab_Backup.json`.
      * Overwrites/replaces the single existing file on every upload (never creates duplicates).
      */
     suspend fun uploadLatestBackupJson(jsonContent: String): Result<Long> {
