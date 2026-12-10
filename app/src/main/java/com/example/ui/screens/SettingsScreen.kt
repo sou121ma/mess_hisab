@@ -36,6 +36,8 @@ import androidx.compose.material.icons.filled.Payment
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.SaveAlt
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -106,9 +108,16 @@ fun SettingsScreen(
     val allPdfs by viewModel.allExportedPdfs.collectAsStateWithLifecycle()
 
     var showEditProfileDialog by remember { mutableStateOf(false) }
+    var showBackupOptionsDialog by remember { mutableStateOf(false) }
     var showClearCacheDialog by remember { mutableStateOf(false) }
     var showHelpMeDialog by remember { mutableStateOf(false) }
     var pdfPendingDelete by remember { mutableStateOf<ExportedPdf?>(null) }
+
+    val createBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        uri?.let { viewModel.saveBackupToUri(it) }
+    }
 
     val restoreFilePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -190,7 +199,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Button(
-                            onClick = { viewModel.exportAndShareBackup() },
+                            onClick = { showBackupOptionsDialog = true },
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("backup_data_button"),
@@ -374,6 +383,58 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showEditProfileDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    // Backup Destination Options Dialog
+    if (showBackupOptionsDialog) {
+        AlertDialog(
+            onDismissRequest = { showBackupOptionsDialog = false },
+            title = { Text("Backup JSON সংরক্ষণ করুন", color = NavyPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "আপনার ফোনের Downloads বা যেকোনো ফোল্ডারে সেভ করুন অথবা WhatsApp / Google Drive-এ শেয়ার করুন।",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                    Button(
+                        onClick = {
+                            showBackupOptionsDialog = false
+                            createBackupLauncher.launch(FileShareUtils.defaultBackupFileName())
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("save_backup_to_phone_btn"),
+                        colors = ButtonDefaults.buttonColors(containerColor = NavyPrimary),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Save to Phone (Downloads / Folder)")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            showBackupOptionsDialog = false
+                            viewModel.exportAndShareBackup(context)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("share_backup_file_btn"),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Share Backup (WhatsApp / Drive)")
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showBackupOptionsDialog = false }) { Text("Cancel") }
             }
         )
     }

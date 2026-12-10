@@ -362,13 +362,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun exportAndShareBackup() {
+    fun saveBackupToUri(uri: Uri) {
         viewModelScope.launch {
             try {
                 val json = withContext(Dispatchers.IO) { backupService.exportBackupJson() }
-                FileShareUtils.shareBackupFile(getApplication(), json)
+                withContext(Dispatchers.IO) {
+                    getApplication<Application>().contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(json.toByteArray(Charsets.UTF_8))
+                        out.flush()
+                    } ?: error("Output stream unavailable")
+                }
                 refreshStorageStats()
-                _toastEvents.tryEmit("Backup JSON তৈরি হয়েছে")
+                _toastEvents.tryEmit("Backup JSON আপনার নির্বাচিত ফোল্ডারে সেভ হয়েছে!")
+            } catch (e: Exception) {
+                _toastEvents.tryEmit("Backup সেভ করতে সমস্যা হয়েছে: ${e.localizedMessage}")
+            }
+        }
+    }
+
+    fun exportAndShareBackup(activityContext: android.content.Context) {
+        viewModelScope.launch {
+            try {
+                val json = withContext(Dispatchers.IO) { backupService.exportBackupJson() }
+                FileShareUtils.shareBackupFile(activityContext, json)
+                refreshStorageStats()
             } catch (e: Exception) {
                 _toastEvents.tryEmit("Backup ব্যর্থ হয়েছে: ${e.localizedMessage}")
             }
