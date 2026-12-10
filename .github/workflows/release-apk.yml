@@ -44,17 +44,26 @@ jobs:
             yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           fi
 
-      - name: Restore Firebase google-services.json (if provided via Secret)
+      - name: Restore Firebase google-services.json
+        id: firebase_cfg
         env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
-          if [ ! -f app/google-services.json ] && [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
-            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
-            echo "Restored app/google-services.json from repository secret."
-          elif [ -f app/google-services.json ]; then
+          if [ -f app/google-services.json ]; then
+            echo "source=Repository file (app/google-services.json)" >> "$GITHUB_OUTPUT"
             echo "Using repository app/google-services.json."
+          elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "source=GitHub Secret (GOOGLE_SERVICES_JSON)" >> "$GITHUB_OUTPUT"
+            echo "Restored app/google-services.json from GOOGLE_SERVICES_JSON secret."
+          elif [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+            echo "source=GitHub Secret (GOOGLE_SERVICES_JSON_BASE64)" >> "$GITHUB_OUTPUT"
+            echo "Restored app/google-services.json from GOOGLE_SERVICES_JSON_BASE64 secret."
           else
-            echo "Warning: app/google-services.json not found; continuing with missingGoogleServicesStrategy=WARN."
+            echo "::error::app/google-services.json is missing! Add a GitHub Actions secret named GOOGLE_SERVICES_JSON (containing the raw JSON from app/google-services.json) or commit app/google-services.json so Firebase and Google Sign-In work in the APK."
+            exit 1
           fi
 
       - name: Prepare signing keystores
@@ -80,6 +89,7 @@ jobs:
             echo "STORE_PASSWORD=$RELEASE_STORE_PASSWORD" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$RELEASE_KEY_PASSWORD" >> "$GITHUB_ENV"
             echo "signing_mode=Configured Repository Keystore" >> "$GITHUB_OUTPUT"
+            SHA1=$(keytool -list -v -keystore my-upload-key.jks -storepass "$RELEASE_STORE_PASSWORD" -alias upload 2>/dev/null | grep -oE 'SHA1: [0-9A-F:]+' | head -n 1 | cut -d' ' -f2)
           elif [ -f debug.keystore.base64 ]; then
             # Reuse the project keystore registered in app/google-services.json so Google Sign-In SHA-1 matches
             base64 -d debug.keystore.base64 > my-upload-key.jks
@@ -90,6 +100,7 @@ jobs:
             echo "STORE_PASSWORD=android" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=android" >> "$GITHUB_ENV"
             echo "signing_mode=Project Registered Keystore (Firebase SHA-1 Matched)" >> "$GITHUB_OUTPUT"
+            SHA1=$(keytool -list -v -keystore my-upload-key.jks -storepass android -alias upload 2>/dev/null | grep -oE 'SHA1: [0-9A-F:]+' | head -n 1 | cut -d' ' -f2)
           else
             FALLBACK_PASS="messerhisab-release-key"
             keytool -genkeypair -v -keystore my-upload-key.jks \
@@ -100,7 +111,10 @@ jobs:
             echo "STORE_PASSWORD=$FALLBACK_PASS" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$FALLBACK_PASS" >> "$GITHUB_ENV"
             echo "signing_mode=Auto-generated CI Keystore" >> "$GITHUB_OUTPUT"
+            SHA1=$(keytool -list -v -keystore my-upload-key.jks -storepass "$FALLBACK_PASS" -alias upload 2>/dev/null | grep -oE 'SHA1: [0-9A-F:]+' | head -n 1 | cut -d' ' -f2)
           fi
+          echo "sha1=${SHA1:-unknown}" >> "$GITHUB_OUTPUT"
+          echo "Release APK signing SHA-1: ${SHA1:-unknown}"
 
       - name: Build Release APK
         run: |
@@ -151,7 +165,9 @@ jobs:
           body: |
             ### মেসের হিসাব (Messer Hisab) Android Release (v${{ steps.apk.outputs.version }})
             - **APK File:** `MesserHisab-release.apk`
+            - **Firebase Config:** ${{ steps.firebase_cfg.outputs.source }}
             - **Signing:** ${{ steps.signing.outputs.signing_mode }}
+            - **Signing SHA-1:** `${{ steps.signing.outputs.sha1 }}`
 
             Download `MesserHisab-release.apk` below to install on your Android device.
           files: |

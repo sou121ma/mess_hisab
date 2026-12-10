@@ -40,8 +40,9 @@ object GoogleAuthHelper {
     }
 
     fun isFirebaseReady(context: Context): Boolean {
+        val appContext = context.applicationContext ?: context
         return try {
-            FirebaseApp.getApps(context).isNotEmpty() || FirebaseApp.initializeApp(context) != null
+            FirebaseApp.getApps(appContext).isNotEmpty() || FirebaseApp.initializeApp(appContext) != null
         } catch (e: Exception) {
             Log.w(TAG, "FirebaseApp unavailable in current environment", e)
             false
@@ -144,7 +145,17 @@ object GoogleAuthHelper {
      */
     suspend fun onGoogleSignInClicked(context: Context): Result<FirebaseUser> {
         if (!isFirebaseReady(context)) {
-            return Result.failure(IllegalStateException("Firebase is not initialized"))
+            val hasGoogleAppId = context.resources.getIdentifier(
+                "google_app_id",
+                "string",
+                context.packageName
+            ) != 0
+            val reason = if (!hasGoogleAppId) {
+                "Firebase config missing in APK (add GOOGLE_SERVICES_JSON secret in GitHub and rebuild)"
+            } else {
+                "Firebase is not initialized"
+            }
+            return Result.failure(IllegalStateException(reason))
         }
         val activity = context.findActivity()
             ?: return Result.failure(IllegalStateException("Unable to open sign-in dialog from current context"))
