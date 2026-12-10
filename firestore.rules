@@ -1,0 +1,119 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny catch-all rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidWebBackup(data) {
+      return data.userId is string
+          && data.userId == request.auth.uid
+          && data.fileName is string
+          && data.fileName == 'MesserHisab_Backup_December_2026.json'
+          && data.appVersion is string
+          && data.appVersion.size() >= 1
+          && data.appVersion.size() <= 20
+          && data.schemaVersion is int
+          && data.schemaVersion >= 1
+          && data.schemaVersion <= 100
+          && data.memberCount is int
+          && data.memberCount >= 0
+          && data.memberCount <= 10000
+          && data.periodCount is int
+          && data.periodCount >= 0
+          && data.periodCount <= 10000
+          && data.expenseCount is int
+          && data.expenseCount >= 0
+          && data.expenseCount <= 100000
+          && data.mealEntryCount is int
+          && data.mealEntryCount >= 0
+          && data.mealEntryCount <= 100000
+          && data.backupPayload is map
+          && data.backupPayload.app == 'MesserHisab'
+          && data.createdAt is timestamp
+          && data.createdAt <= request.time
+          && data.updatedAt is timestamp
+          && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/web_backups/{backupId} {
+      allow get: if isOwner(userId) && isValidId(backupId);
+
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+          && isValidId(backupId)
+          && backupId == 'MesserHisab_Backup_December_2026'
+          && incoming().keys().hasAll([
+              'userId',
+              'fileName',
+              'appVersion',
+              'schemaVersion',
+              'memberCount',
+              'periodCount',
+              'expenseCount',
+              'mealEntryCount',
+              'backupPayload',
+              'createdAt',
+              'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+              'userId',
+              'fileName',
+              'appVersion',
+              'schemaVersion',
+              'memberCount',
+              'periodCount',
+              'expenseCount',
+              'mealEntryCount',
+              'backupPayload',
+              'createdAt',
+              'updatedAt'
+          ])
+          && isValidWebBackup(incoming());
+
+      allow update: if isOwner(userId)
+          && isValidId(backupId)
+          && backupId == 'MesserHisab_Backup_December_2026'
+          && isValidWebBackup(incoming())
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fileName',
+              'appVersion',
+              'schemaVersion',
+              'memberCount',
+              'periodCount',
+              'expenseCount',
+              'mealEntryCount',
+              'backupPayload',
+              'updatedAt'
+          ]);
+
+      allow delete: if isOwner(userId) && isValidId(backupId);
+    }
+  }
+}

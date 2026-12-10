@@ -16,13 +16,17 @@ import com.example.data.repository.MessRepository
 import com.example.data.repository.OperationResult
 import com.example.domain.FinancialCalculator
 import com.example.domain.PeriodFinancialSummary
+import android.content.Context
 import com.example.service.BackupRestoreService
 import com.example.service.BackupValidationResult
+import com.example.service.GoogleAuthHelper
 import com.example.service.ParsedBackup
 import com.example.service.PdfExportService
 import com.example.service.StorageManagerService
 import com.example.service.StorageStats
+import com.example.service.WebSyncRepository
 import com.example.util.FileShareUtils
+import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +47,13 @@ sealed class ProfileState {
     data class Ready(val profile: UserProfile) : ProfileState()
 }
 
+sealed class WebUploadStatus {
+    data object Idle : WebUploadStatus()
+    data object Uploading : WebUploadStatus()
+    data class Success(val uploadedAt: Long) : WebUploadStatus()
+    data class Failed(val errorDetail: String? = null) : WebUploadStatus()
+}
+
 data class DashboardUiState(
     val profile: UserProfile? = null,
     val allMembers: List<TeamMember> = emptyList(),
@@ -60,6 +71,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val pdfService = PdfExportService(application)
     private val backupService = BackupRestoreService(db)
     private val storageService = StorageManagerService(application)
+    private val webSyncRepository by lazy { WebSyncRepository(application) }
 
     private val _toastEvents = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val toastEvents: SharedFlow<String> = _toastEvents.asSharedFlow()
@@ -77,6 +89,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _isExportingPdf = MutableStateFlow(false)
     val isExportingPdf: StateFlow<Boolean> = _isExportingPdf.asStateFlow()
+
+    private val _webUploadStatus = MutableStateFlow<WebUploadStatus>(WebUploadStatus.Idle)
+    val webUploadStatus: StateFlow<WebUploadStatus> = _webUploadStatus.asStateFlow()
+
+    private val _isSigningInGoogle = MutableStateFlow(false)
+    val isSigningInGoogle: StateFlow<Boolean> = _isSigningInGoogle.asStateFlow()
+
+    val googleUser: StateFlow<FirebaseUser?> = GoogleAuthHelper.observeAuthState(application)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = GoogleAuthHelper.currentUserOrNull(application)
+        )
 
     val profileState: StateFlow<ProfileState> = repository.userProfile
         .combine(MutableStateFlow(true)) { profile, _ ->
@@ -443,6 +468,73 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val freed = withContext(Dispatchers.IO) { storageService.clearSafeCache() }
             refreshStorageStats()
             _toastEvents.tryEmit("Cache পরিষ্কার করা হয়েছে (${com.example.util.MoneyUtils.formatBytes(freed)} মুক্ত হয়েছে)")
+        }
+    }
+
+    fun attemptSilentGoogleSignIn(activityContext: Context) {
+        viewModelScope.launch {
+            GoogleAuthHelper.attemptAutoSignIn(activityContext)
+        }
+    }
+
+    fun signInWithGoogle(
+        activityContext: Context,
+        uploadAfterSignIn: Boolean = false,
+        onComplete: (Boolean) -> Unit = {}
+    ) {
+        if (_isSigningInGoogle.value) return
+        viewModelScope.launch {
+            _isSigningInGoogle.value = true
+            val result = GoogleAuthHelper.onGoogleSignInClicked(activityContext)
+            _isSigningInGoogle.value = false
+            result.onSuccess {
+                _toastEvents.tryEmit("Google অ্যাকাউন্ট সংযুক্ত হয়েছে")
+                onComplete(true)
+                if (uploadAfterSignIn) {
+                    uploadBackupToWeb()
+                }
+            }.onFailure { err ->
+                if (err !is androidx.credentials.exceptions.GetCredentialCancellationException) {
+                    _toastEvents.tryEmit("Google Sign-In ব্যর্থ হয়েছে")
+                }
+                onComplete(false)
+            }
+        }
+    }
+
+    fun signOutGoogle(activityContext: Context) {
+        viewModelScope.launch {
+            GoogleAuthHelper.signOut(activityContext)
+            _webUploadStatus.value = WebUploadStatus.Idle
+            _toastEvents.tryEmit("Google অ্যাকাউন্ট Sign Out করা হয়েছে")
+        }
+    }
+
+    fun uploadBackupToWeb() {
+        if (_webUploadStatus.value is WebUploadStatus.Uploading) return
+        viewModelScope.launch {
+            _webUploadStatus.value = WebUploadStatus.Uploading
+            val jsonContent = try {
+                withContext(Dispatchers.IO) {
+                    backupService.exportBackupJson()
+                }
+            } catch (e: Exception) {
+                _webUploadStatus.value = WebUploadStatus.Failed(e.localizedMessage)
+                _toastEvents.tryEmit("Upload Failed – Please Try Again")
+                return@launch
+            }
+
+            val uploadResult = withContext(Dispatchers.IO) {
+                webSyncRepository.uploadLatestBackupJson(jsonContent)
+            }
+
+            uploadResult.onSuccess { timestamp ->
+                _webUploadStatus.value = WebUploadStatus.Success(timestamp)
+                _toastEvents.tryEmit("Successfully Updated to Web")
+            }.onFailure { err ->
+                _webUploadStatus.value = WebUploadStatus.Failed(err.localizedMessage)
+                _toastEvents.tryEmit("Upload Failed – Please Try Again")
+            }
         }
     }
 }

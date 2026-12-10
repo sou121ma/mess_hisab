@@ -97,6 +97,10 @@ fun MesserHisabApp(viewModel: MainViewModel) {
     val dashboardState by viewModel.dashboardState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
+        viewModel.attemptSilentGoogleSignIn(context)
+    }
+
+    LaunchedEffect(Unit) {
         viewModel.toastEvents.collect { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
         }

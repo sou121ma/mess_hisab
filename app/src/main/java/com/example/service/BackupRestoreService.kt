@@ -6,14 +6,24 @@ import com.example.data.local.entity.AppSettings
 import com.example.data.local.entity.ExportedPdf
 import com.example.data.local.entity.MarketExpense
 import com.example.data.local.entity.MealEntry
+import com.example.data.local.entity.MealEntryWithParticipants
 import com.example.data.local.entity.MealParticipant
 import com.example.data.local.entity.MealPeriod
 import com.example.data.local.entity.MealSession
 import com.example.data.local.entity.TeamMember
 import com.example.data.local.entity.UserProfile
+import com.example.domain.FinancialCalculator
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
+
+data class WebBackupSnapshot(
+    val payloadMap: Map<String, Any>,
+    val memberCount: Int,
+    val periodCount: Int,
+    val expenseCount: Int,
+    val mealEntryCount: Int
+)
 
 data class BackupSummary(
     val memberCount: Int,
@@ -156,6 +166,132 @@ class BackupRestoreService(private val db: AppDatabase) {
         }
 
         return root.toString(2)
+    }
+
+    /**
+     * Collects the latest local database records plus computed period financial summaries
+     * into a Firestore-safe native Map mirroring the exact MesserHisab JSON backup schema.
+     * Does not alter the existing local Backup/Restore JSON format.
+     */
+    suspend fun buildWebBackupSnapshot(): WebBackupSnapshot {
+        val members = db.teamMemberDao().getAllMembersOnce()
+        val periods = db.mealPeriodDao().getAllPeriodsOnce()
+        val expenses = db.marketExpenseDao().getAllExpensesOnce()
+        val mealEntries = db.mealDao().getAllMealEntriesOnce()
+        val participants = db.mealDao().getAllMealParticipantsOnce()
+
+        val participantsByEntryId = participants.groupBy { it.mealEntryId }
+        val mealsWithParticipants = mealEntries.map { entry ->
+            MealEntryWithParticipants(
+                entry = entry,
+                participants = participantsByEntryId[entry.id].orEmpty()
+            )
+        }
+        val expensesByPeriod = expenses.groupBy { it.periodId }
+        val mealsByPeriod = mealsWithParticipants.groupBy { it.entry.periodId }
+
+        val periodSummariesJson = JSONArray().apply {
+            periods.forEach { period ->
+                val summary = FinancialCalculator.calculatePeriodSummary(
+                    period = period,
+                    allMembers = members,
+                    expenses = expensesByPeriod[period.id].orEmpty(),
+                    meals = mealsByPeriod[period.id].orEmpty()
+                )
+                put(JSONObject().apply {
+                    put("periodId", period.id)
+                    put("periodName", period.periodName)
+                    put("startDate", period.startDate)
+                    put("endDate", period.endDate)
+                    put("totalMembers", summary.totalMembers)
+                    put("totalMeals", summary.totalMeals)
+                    put("totalExpense", summary.totalExpense.toPlainString())
+                    put("mealRate", summary.mealRateDisplay.toPlainString())
+                    put("totalDeposits", summary.totalDeposits.toPlainString())
+                    put("totalInitialBalances", summary.totalInitialBalances.toPlainString())
+                    put("totalMealCost", summary.totalMealCostDisplay.toPlainString())
+                    put("totalDueToPay", summary.totalDueToPay.toPlainString())
+                    put("totalGetBack", summary.totalGetBack.toPlainString())
+                    put("netBalance", summary.netBalanceDisplay.toPlainString())
+                    put("memberBalances", JSONArray().apply {
+                        summary.rows.forEach { row ->
+                            put(JSONObject().apply {
+                                put("memberId", row.member.id)
+                                put("memberName", row.member.name)
+                                put("isActive", row.member.isActive)
+                                put("totalMeals", row.totalMeals)
+                                put("lunchMeals", row.lunchMeals)
+                                put("dinnerMeals", row.dinnerMeals)
+                                put("initialBalance", row.initialBalance.toPlainString())
+                                put("marketPayments", row.marketPayments.toPlainString())
+                                put("totalDeposit", row.totalDeposit.toPlainString())
+                                put("mealCost", row.displayMealCost.toPlainString())
+                                put("due", row.displayDue.toPlainString())
+                                put(
+                                    "status",
+                                    when {
+                                        row.isGet -> "GET"
+                                        row.isPay -> "PAY"
+                                        else -> "SETTLED"
+                                    }
+                                )
+                            })
+                        }
+                    })
+                })
+            }
+        }
+
+        val root = JSONObject(exportBackupJson()).apply {
+            put("fileName", WebSyncRepository.FIXED_BACKUP_FILE_NAME)
+            put("periodSummaries", periodSummariesJson)
+        }
+
+        return WebBackupSnapshot(
+            payloadMap = jsonObjectToFirestoreMap(root),
+            memberCount = members.size,
+            periodCount = periods.size,
+            expenseCount = expenses.size,
+            mealEntryCount = mealEntries.size
+        )
+    }
+
+    private fun jsonObjectToFirestoreMap(obj: JSONObject): Map<String, Any> {
+        val map = LinkedHashMap<String, Any>()
+        val keys = obj.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            if (!obj.isNull(key)) {
+                val converted = toFirestoreValue(obj.get(key))
+                if (converted != null) {
+                    map[key] = converted
+                }
+            }
+        }
+        return map
+    }
+
+    private fun jsonArrayToFirestoreList(arr: JSONArray): List<Any> {
+        val list = ArrayList<Any>(arr.length())
+        for (i in 0 until arr.length()) {
+            if (!arr.isNull(i)) {
+                val converted = toFirestoreValue(arr.get(i))
+                if (converted != null) {
+                    list.add(converted)
+                }
+            }
+        }
+        return list
+    }
+
+    private fun toFirestoreValue(value: Any?): Any? = when (value) {
+        null, JSONObject.NULL -> null
+        is JSONObject -> jsonObjectToFirestoreMap(value)
+        is JSONArray -> jsonArrayToFirestoreList(value)
+        is Int -> value.toLong()
+        is Long, is Double, is Boolean, is String -> value
+        is Number -> value.toDouble()
+        else -> value.toString()
     }
 
     fun validateBackupJson(jsonString: String): BackupValidationResult {

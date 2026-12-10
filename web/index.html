@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D244F" />
+  <meta name="description" content="মেসের হিসাব (Messer Hisab) — Read-Only Responsive Web Dashboard for Mess Meals, Market Expenses, Deposits & Financial Balances." />
+  <title>মেসের হিসাব — Messer Hisab Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop / Tablet Left Navigation Rail -->
+    <aside class="nav-rail" aria-label="Primary Navigation">
+      <div class="rail-brand">
+        <div class="brand-badge" aria-hidden="true">মে</div>
+        <div class="rail-brand-text">
+          <span class="rail-brand-title">মেসের হিসাব</span>
+          <span class="rail-brand-sub">Messer Hisab • Read-Only</span>
+        </div>
+      </div>
+
+      <nav class="rail-nav">
+        <button class="nav-btn active" data-tab="home" type="button" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button class="nav-btn" data-tab="expenses" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>খরচ / বাজার</span>
+        </button>
+
+        <button class="nav-btn" data-tab="meals" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="11" x2="10" y2="11"></line>
+            <line x1="14" y1="11" x2="16" y2="11"></line>
+            <line x1="8" y1="15" x2="10" y2="15"></line>
+            <line x1="14" y1="15" x2="16" y2="15"></line>
+          </svg>
+          <span>মিল হিসাব</span>
+        </button>
+
+        <button class="nav-btn" data-tab="info" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>তথ্য / Info</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <div class="readonly-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Read-Only View</span>
+        </div>
+        <p class="rail-sync-note" id="railLastSync">Syncing...</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-wrapper">
+      <!-- App Header (mirrors Android HomeAppHeader) -->
+      <header class="app-header">
+        <div class="header-inner">
+          <div class="header-left">
+            <div class="header-title-row">
+              <h1 class="app-title">মেসের হিসাব</h1>
+              <span class="header-readonly-badge">Read-Only</span>
+            </div>
+            <p class="app-welcome" id="headerWelcome">Messer Hisab</p>
+          </div>
+
+          <div class="header-right">
+            <div class="date-pill" aria-label="Current Date">
+              <svg class="date-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <div class="date-text">
+                <span class="date-month" id="currentMonthLabel">--</span>
+                <span class="date-full" id="currentDateLabel">--</span>
+              </div>
+            </div>
+
+            <button class="refresh-btn" id="refreshDataBtn" type="button" title="Refresh Data from Firebase Storage" aria-label="Refresh Data">
+              <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span class="refresh-btn-label">Refresh Data</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Live Status Banner (Loading / Success / Error) -->
+      <div class="status-bar-container" id="statusBarContainer" aria-live="polite"></div>
+
+      <!-- Main Dynamic Content Container -->
+      <main class="main-content" id="mainContent">
+        <!-- Loading State View -->
+        <section class="state-screen" id="loadingView" aria-busy="true">
+          <div class="state-card">
+            <div class="spinner" aria-hidden="true"></div>
+            <h2 class="state-title">Loading data...</h2>
+            <p class="state-subtitle">Firebase Storage থেকে সর্বশেষ ব্যাকআপ ফাইল লোড হচ্ছে (MesserHisab_Backup_December_2026.json)</p>
+          </div>
+        </section>
+
+        <!-- Error State View -->
+        <section class="state-screen hidden" id="errorView" role="alert">
+          <div class="state-card error-card">
+            <div class="state-icon-circle error-circle" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <h2 class="state-title" id="errorTitle">Failed to load data.</h2>
+            <p class="state-subtitle" id="errorDetail">অনুগ্রহ করে ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p>
+            <button class="primary-btn" id="retryLoadBtn" type="button">
+              Refresh Data
+            </button>
+          </div>
+        </section>
+
+        <!-- Loaded App Content -->
+        <div class="loaded-container hidden" id="loadedApp">
+          <!-- Period Selector Bar (Shared across Home, Expenses, Meal Bill) -->
+          <section class="period-bar-section" id="periodSelectorSection">
+            <div class="period-bar-header">
+              <span class="section-eyebrow">সক্রিয় হিসাব সময়কাল (Active Period)</span>
+              <span class="sync-meta-pill" id="backupTimestampPill">Updated: --</span>
+            </div>
+            <div class="period-chips" id="periodChips" role="tablist" aria-label="Select Meal Period"></div>
+          </section>
+
+          <!-- TAB 1: HOME / DASHBOARD -->
+          <section class="tab-view" id="view-home" data-view="home">
+            <!-- Meal Rate Highlight Banner -->
+            <div class="meal-rate-banner">
+              <div class="meal-rate-left">
+                <div class="meal-rate-icon-box" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                    <line x1="8" y1="6" x2="16" y2="6"></line>
+                    <line x1="8" y1="11" x2="16" y2="11"></line>
+                    <line x1="8" y1="16" x2="12" y2="16"></line>
+                  </svg>
+                </div>
+                <div>
+                  <div class="meal-rate-title">Meal Rate • প্রতি মিলের খরচ</div>
+                  <div class="meal-rate-sub" id="dashMealRateSub">0 টি মিলের গড় হিসাব</div>
+                </div>
+              </div>
+              <div class="meal-rate-value" id="dashMealRateValue">₹0.00</div>
+            </div>
+
+            <!-- 6 Summary Metric Cards -->
+            <div class="summary-grid" id="dashboardSummaryGrid"></div>
+
+            <!-- Team Members Section -->
+            <div class="section-block">
+              <div class="section-header-row">
+                <div>
+                  <h2 class="section-title">Team Members (সদস্য তালিকা)</h2>
+                  <p class="section-sub" id="teamActiveCountLabel">মোট 0 জন সক্রিয় সদস্য</p>
+                </div>
+                <button class="outline-btn compact-btn" id="openDepositsFromHomeBtn" type="button">
+                  কে কত জমা দিয়েছে
+                </button>
+              </div>
+
+              <div class="search-box-wrap" id="memberSearchWrap">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  type="search"
+                  id="memberSearchInput"
+                  class="search-input"
+                  placeholder="সদস্য খুঁজুন (Search members)..."
+                  aria-label="Search team members"
+                />
+              </div>
+
+              <div class="member-cards-grid" id="teamMembersList"></div>
+            </div>
+
+            <!-- Monthly Meal & Expenses Periods Section -->
+            <div class="section-block">
+              <div class="section-header-row">
+                <div>
+                  <h2 class="section-title">Monthly Meal &amp; Expenses</h2>
+                  <p class="section-sub">মাসিক বা সময়কাল ভিত্তিক বাজার ও মিল হিসাব</p>
+                </div>
+              </div>
+              <div class="period-cards-grid" id="homePeriodCards"></div>
+            </div>
+          </section>
+
+          <!-- TAB 2: খরচ / বাজার (MARKET EXPENSES & DAILY MEALS) -->
+          <section class="tab-view hidden" id="view-expenses" data-view="expenses">
+            <!-- Soft Blue Summary Strip -->
+            <div class="period-strip-card">
+              <div class="period-strip-metrics">
+                <div class="strip-metric">
+                  <span class="strip-label">Total বাজার খরচ</span>
+                  <span class="strip-val" id="expTotalExpense">₹0</span>
+                </div>
+                <div class="strip-metric">
+                  <span class="strip-label">Total Meals</span>
+                  <span class="strip-val" id="expTotalMeals">0</span>
+                </div>
+                <div class="strip-metric">
+                  <span class="strip-label">Meal Rate</span>
+                  <span class="strip-val" id="expMealRate">₹0.00</span>
+                </div>
+              </div>
+              <button class="strip-deposit-btn" id="openDepositsFromExpBtn" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+                  <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+                  <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+                </svg>
+                <span>কে কত টাকা জমা দিয়েছে</span>
+              </button>
+            </div>
+
+            <!-- Sub-Tabs: বাজার তালিকা vs দৈনিক মিল -->
+            <div class="subtab-bar" role="tablist">
+              <button class="subtab-btn active" id="subtabMarketBtn" data-subtab="market" type="button" role="tab" aria-selected="true">
+                বাজার তালিকা (<span id="subtabMarketCount">0</span>)
+              </button>
+              <button class="subtab-btn" id="subtabMealsBtn" data-subtab="daily-meals" type="button" role="tab" aria-selected="false">
+                দৈনিক মিল (<span id="subtabMealsCount">0</span>)
+              </button>
+            </div>
+
+            <!-- Sub-View A: Market Expenses -->
+            <div class="subtab-panel" id="subpanel-market">
+              <div class="filters-row">
+                <div class="search-box-wrap flex-1">
+                  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input
+                    type="search"
+                    id="expenseSearchInput"
+                    class="search-input"
+                    placeholder="বাজার, নোট বা সদস্য খুঁজুন..."
+                    aria-label="Search market expenses"
+                  />
+                </div>
+                <select id="expenseMemberFilter" class="filter-select" aria-label="Filter by payer">
+                  <option value="">সব সদস্য (All Payers)</option>
+                </select>
+                <select id="expenseDateFilter" class="filter-select" aria-label="Filter by date">
+                  <option value="">সব তারিখ (All Dates)</option>
+                </select>
+              </div>
+
+              <div class="member-expense-totals" id="memberExpenseSummaryChips"></div>
+              <div class="grouped-list" id="groupedExpensesList"></div>
+            </div>
+
+            <!-- Sub-View B: Daily Meals -->
+            <div class="subtab-panel hidden" id="subpanel-daily-meals">
+              <div class="member-meal-summary-card" id="memberMealBreakdownStrip"></div>
+              <div class="grouped-list" id="groupedMealsList"></div>
+            </div>
+          </section>
+
+          <!-- TAB 3: মিল হিসাব (MEAL BILL SUMMARY) -->
+          <section class="tab-view hidden" id="view-meals" data-view="meals">
+            <div class="bill-summary-card">
+              <div class="bill-banner">
+                <h2 class="bill-banner-title">MEAL BILL SUMMARY</h2>
+                <p class="bill-banner-period" id="billPeriodLabel">--</p>
+              </div>
+
+              <div class="bill-stats-strip">
+                <div class="bill-stat">
+                  <span class="bill-stat-label">Members</span>
+                  <span class="bill-stat-val" id="billMembersCount">0</span>
+                </div>
+                <div class="bill-stat">
+                  <span class="bill-stat-label">Total Meals</span>
+                  <span class="bill-stat-val" id="billTotalMeals">0</span>
+                </div>
+                <div class="bill-stat">
+                  <span class="bill-stat-label">Total Expense</span>
+                  <span class="bill-stat-val" id="billTotalExpense">₹0</span>
+                </div>
+                <div class="bill-stat">
+                  <span class="bill-stat-label">Meal Rate</span>
+                  <span class="bill-stat-val" id="billMealRate">₹0.00</span>
+                </div>
+              </div>
+
+              <div class="bill-table-wrap">
+                <table class="bill-table" aria-label="Member Meal Bill Summary Table">
+                  <thead>
+                    <tr>
+                      <th class="col-name">Name</th>
+                      <th class="col-meal">Meal</th>
+                      <th class="col-num">Deposit</th>
+                      <th class="col-num">Cost</th>
+                      <th class="col-due">জমা / বাকি</th>
+                    </tr>
+                  </thead>
+                  <tbody id="billTableBody"></tbody>
+                  <tfoot id="billTableFoot"></tfoot>
+                </table>
+              </div>
+
+              <div class="bill-footer-summary" id="billFooterSummary"></div>
+
+              <div class="bill-actions-row">
+                <p class="bill-tip">টিপস: যেকোনো সদস্যের নামের উপর ক্লিক করে বিস্তারিত হিসাব ও বাজারের তালিকা দেখুন।</p>
+                <button class="outline-btn compact-btn no-print" id="printBillBtn" type="button">
+                  Print / Save PDF
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 4: তথ্য / INFO (READ-ONLY PROFILE, SYNC & DEVELOPER INFO) -->
+          <section class="tab-view hidden" id="view-info" data-view="info">
+            <div class="info-grid">
+              <!-- User Profile (Read-Only) -->
+              <article class="info-card">
+                <div class="info-card-header">
+                  <div class="info-icon-box" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                  </div>
+                  <h2 class="info-card-title">Mess Manager Profile (প্রোফাইল)</h2>
+                </div>
+                <div class="info-kv-list" id="infoProfileBody"></div>
+              </article>
+
+              <!-- Backup & Firebase Storage Sync Status (Read-Only) -->
+              <article class="info-card">
+                <div class="info-card-header">
+                  <div class="info-icon-box" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                    </svg>
+                  </div>
+                  <h2 class="info-card-title">Firebase Sync &amp; Backup Info</h2>
+                </div>
+                <div class="info-kv-list" id="infoBackupBody"></div>
+                <div class="info-card-actions">
+                  <button class="primary-btn full-width" id="infoRefreshBtn" type="button">
+                    Refresh Data from Firebase Storage
+                  </button>
+                </div>
+              </article>
+
+              <!-- Exported PDFs History (if present in JSON) -->
+              <article class="info-card hidden" id="infoPdfsCard">
+                <div class="info-card-header">
+                  <div class="info-icon-box" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                  </div>
+                  <h2 class="info-card-title">Exported PDF Records</h2>
+                </div>
+                <div class="pdf-meta-list" id="infoPdfsBody"></div>
+              </article>
+
+              <!-- Developer Info -->
+              <article class="info-card">
+                <div class="info-card-header">
+                  <div class="info-icon-box" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="16 18 22 12 16 6"></polyline>
+                      <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                  </div>
+                  <h2 class="info-card-title">About মেসের হিসাব</h2>
+                </div>
+                <div class="info-kv-list">
+                  <div class="kv-row">
+                    <span class="kv-label">Application</span>
+                    <span class="kv-val">মেসের হিসাব (Messer Hisab)</span>
+                  </div>
+                  <div class="kv-row">
+                    <span class="kv-label">Mode</span>
+                    <span class="kv-val badge-readonly">Read-Only Web Dashboard</span>
+                  </div>
+                  <div class="kv-row">
+                    <span class="kv-label">Developer</span>
+                    <span class="kv-val">Soumajit Maity</span>
+                  </div>
+                </div>
+                <p class="readonly-disclaimer">
+                  এই ওয়েবসাইটটি শুধুমাত্র হিসাব দেখার (Read-Only) জন্য। নতুন সদস্য, বাজার বা মিল যোগ/পরিবর্তন করতে Android অ্যাপ ব্যবহার করুন এবং "Update to Web" চাপুন।
+                </p>
+              </article>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (mirrors Android NavigationBar) -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button class="bottom-nav-btn active" data-tab="home" type="button" aria-current="page">
+        <span class="bottom-nav-pill">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Home</span>
+      </button>
+
+      <button class="bottom-nav-btn" data-tab="expenses" type="button">
+        <span class="bottom-nav-pill">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+        </span>
+        <span class="bottom-nav-label">খরচ / বাজার</span>
+      </button>
+
+      <button class="bottom-nav-btn" data-tab="meals" type="button">
+        <span class="bottom-nav-pill">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="11" x2="10" y2="11"></line>
+            <line x1="14" y1="11" x2="16" y2="11"></line>
+            <line x1="8" y1="15" x2="10" y2="15"></line>
+            <line x1="14" y1="15" x2="16" y2="15"></line>
+          </svg>
+        </span>
+        <span class="bottom-nav-label">মিল হিসাব</span>
+      </button>
+
+      <button class="bottom-nav-btn" data-tab="info" type="button">
+        <span class="bottom-nav-pill">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+        </span>
+        <span class="bottom-nav-label">তথ্য / Info</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Read-Only Modal Overlay (Member Financial Breakdown & Deposit Summary) -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h3 class="modal-title" id="modalTitle">Details</h3>
+          <span id="modalBadge"></span>
+        </div>
+        <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="primary-btn" id="modalOkBtn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

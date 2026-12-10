@@ -1,0 +1,76 @@
+{
+  "entities": {
+    "WebBackup": {
+      "title": "WebBackup",
+      "description": "Single fixed web-synced JSON backup document for Messer Hisab containing full local app records and computed period financial summaries. Replaced in place on every upload.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the authenticated owner."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Fixed backup filename (MesserHisab_Backup_December_2026.json)."
+        },
+        "appVersion": {
+          "type": "string",
+          "description": "Android application version name (e.g., 1.1)."
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Backup schema version matching BackupRestoreService.SCHEMA_VERSION."
+        },
+        "memberCount": {
+          "type": "integer",
+          "description": "Total number of team members included in the backup."
+        },
+        "periodCount": {
+          "type": "integer",
+          "description": "Total number of meal periods included in the backup."
+        },
+        "expenseCount": {
+          "type": "integer",
+          "description": "Total number of market expense records included in the backup."
+        },
+        "mealEntryCount": {
+          "type": "integer",
+          "description": "Total number of daily meal entry records included in the backup."
+        },
+        "backupPayload": {
+          "type": "object",
+          "description": "Structured native map mirroring the Messer Hisab JSON backup schema (app, schemaVersion, exportedAt, userProfile, appSettings, teamMembers, mealPeriods, marketExpenses, mealEntries, mealParticipants, exportedPdfs, and periodSummaries)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the web backup document was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest backup replacement upload."
+        }
+      },
+      "required": [
+        "userId",
+        "fileName",
+        "appVersion",
+        "schemaVersion",
+        "memberCount",
+        "periodCount",
+        "expenseCount",
+        "mealEntryCount",
+        "backupPayload",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/web_backups/{backupId}": {
+      "schema": { "$ref": "#/entities/WebBackup" },
+      "description": "Per-user web backup collection storing the single fixed backup document MesserHisab_Backup_December_2026, updated in place on each upload."
+    }
+  }
+}

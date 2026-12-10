@@ -28,9 +28,12 @@ import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Restore
@@ -44,6 +47,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -68,10 +72,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
+import com.example.service.WebSyncRepository
 import com.example.data.local.entity.MealPeriod
 import com.example.data.local.entity.TeamMember
 import com.example.data.repository.MemberHistoryCheck
@@ -101,6 +110,7 @@ import com.example.ui.theme.WarmAmber
 import com.example.ui.theme.WarmAmberBg
 import com.example.ui.viewmodel.DashboardUiState
 import com.example.ui.viewmodel.MainViewModel
+import com.example.ui.viewmodel.WebUploadStatus
 import com.example.util.DateUtils
 import com.example.util.MoneyUtils
 import kotlinx.coroutines.launch
@@ -114,7 +124,13 @@ fun HomeScreen(
     onOpenPeriodExpenses: (Long) -> Unit,
     onOpenPeriodBill: (Long) -> Unit
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val googleUser by viewModel.googleUser.collectAsStateWithLifecycle()
+    val webUploadStatus by viewModel.webUploadStatus.collectAsStateWithLifecycle()
+    val isSigningInGoogle by viewModel.isSigningInGoogle.collectAsStateWithLifecycle()
+
+    var showGoogleSignInDialog by remember { mutableStateOf(false) }
     var showCreateTeamDialog by remember { mutableStateOf(false) }
     var editingMember by remember { mutableStateOf<TeamMember?>(null) }
     var memberPendingDelete by remember { mutableStateOf<Pair<TeamMember, MemberHistoryCheck>?>(null) }
@@ -188,6 +204,22 @@ fun HomeScreen(
                     activeMemberCount = uiState.activeMembers.size,
                     summary = uiState.summary,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+                )
+            }
+
+            // 3b. Update to Web Section (positioned immediately above Team Members)
+            item {
+                UpdateToWebCard(
+                    uploadStatus = webUploadStatus,
+                    connectedEmail = googleUser?.email,
+                    onUpdateClick = {
+                        if (googleUser != null) {
+                            viewModel.uploadBackupToWeb()
+                        } else {
+                            showGoogleSignInDialog = true
+                        }
+                    },
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
                 )
             }
 
@@ -467,6 +499,250 @@ fun HomeScreen(
             onDismiss = { periodPendingDelete = null },
             onConfirm = { viewModel.deletePeriod(period) }
         )
+    }
+
+    if (showGoogleSignInDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!isSigningInGoogle) showGoogleSignInDialog = false },
+            title = {
+                Text(
+                    text = "Update to Web • Firebase Sync",
+                    color = NavyPrimary
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "আপনার সর্বশেষ হিসাব ও ডেটা নিরাপদে ওয়েবসাইটে আপডেট করতে Google অ্যাকাউন্ট দিয়ে Sign In করুন।",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = "Backup File: ${WebSyncRepository.FIXED_BACKUP_FILE_NAME}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = TextSecondary
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.signInWithGoogle(
+                            activityContext = context,
+                            uploadAfterSignIn = true
+                        ) { signedIn ->
+                            if (signedIn) {
+                                showGoogleSignInDialog = false
+                            }
+                        }
+                    },
+                    enabled = !isSigningInGoogle,
+                    modifier = Modifier.testTag("google_sign_in_button"),
+                    colors = ButtonDefaults.buttonColors(containerColor = NavyPrimary),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    if (isSigningInGoogle) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            color = PureWhite,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Text(stringResource(R.string.btn_sign_in_google))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showGoogleSignInDialog = false },
+                    enabled = !isSigningInGoogle
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun UpdateToWebCard(
+    uploadStatus: WebUploadStatus,
+    connectedEmail: String?,
+    onUpdateClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isUploading = uploadStatus is WebUploadStatus.Uploading
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = PureWhite),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(1.dp, OutlineSubtle.copy(alpha = 0.55f))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Button(
+                onClick = onUpdateClick,
+                enabled = !isUploading,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("update_to_web_button"),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = NavyPrimary,
+                    contentColor = PureWhite
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                if (isUploading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        color = PureWhite,
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = stringResource(R.string.status_uploading),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.CloudUpload,
+                        contentDescription = stringResource(R.string.btn_update_to_web),
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.btn_update_to_web),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
+                    )
+                }
+            }
+
+            when (uploadStatus) {
+                is WebUploadStatus.Idle -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = WebSyncRepository.FIXED_BACKUP_FILE_NAME,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (!connectedEmail.isNullOrBlank()) {
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "Firebase Connected",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = GetGreen
+                            )
+                        }
+                    }
+                }
+
+                is WebUploadStatus.Uploading -> {
+                    Surface(
+                        color = IceBlueSurface,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("web_upload_status_uploading")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                color = AccentBlue,
+                                strokeWidth = 2.dp
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.status_uploading),
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = NavyPrimary
+                            )
+                        }
+                    }
+                }
+
+                is WebUploadStatus.Success -> {
+                    Surface(
+                        color = GetGreenBg,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("web_upload_status_success")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = GetGreen,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.status_upload_success),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = GetGreen
+                                )
+                                Text(
+                                    text = "${WebSyncRepository.FIXED_BACKUP_FILE_NAME} • ${DateUtils.formatTimestamp(uploadStatus.uploadedAt)}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+
+                is WebUploadStatus.Failed -> {
+                    Surface(
+                        color = PayRedBg,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("web_upload_status_failed")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ErrorOutline,
+                                contentDescription = null,
+                                tint = PayRed,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.status_upload_failed),
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = PayRed
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

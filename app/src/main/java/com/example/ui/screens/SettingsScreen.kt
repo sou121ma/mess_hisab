@@ -23,10 +23,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
@@ -70,6 +72,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.BuildConfig
 import com.example.data.local.entity.ExportedPdf
 import com.example.data.local.entity.UserProfile
 import com.example.ui.components.ConfirmDestructiveDialog
@@ -106,6 +109,8 @@ fun SettingsScreen(
     val storageStats by viewModel.storageStats.collectAsStateWithLifecycle()
     val pendingRestore by viewModel.pendingRestoreBackup.collectAsStateWithLifecycle()
     val allPdfs by viewModel.allExportedPdfs.collectAsStateWithLifecycle()
+    val googleUser by viewModel.googleUser.collectAsStateWithLifecycle()
+    val isSigningInGoogle by viewModel.isSigningInGoogle.collectAsStateWithLifecycle()
 
     var showEditProfileDialog by remember { mutableStateOf(false) }
     var showBackupOptionsDialog by remember { mutableStateOf(false) }
@@ -224,6 +229,56 @@ fun SettingsScreen(
                             Text("Restore Data")
                         }
                     }
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = OutlineSubtle)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.CloudDone,
+                                    contentDescription = null,
+                                    tint = if (googleUser != null) GetGreen else TextSecondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = "Firebase Web Sync",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = NavyPrimary
+                                )
+                            }
+                            Text(
+                                text = googleUser?.email ?: "Google অ্যাকাউন্ট সংযুক্ত নয়",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                        if (googleUser != null) {
+                            OutlinedButton(
+                                onClick = { viewModel.signOutGoogle(context) },
+                                modifier = Modifier.testTag("settings_google_sign_out_btn"),
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Sign Out", style = MaterialTheme.typography.labelMedium)
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = { viewModel.signInWithGoogle(context) },
+                                enabled = !isSigningInGoogle,
+                                modifier = Modifier.testTag("settings_google_sign_in_btn"),
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Text("Sign in with Google", style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                    }
                 }
             }
 
@@ -291,6 +346,11 @@ fun SettingsScreen(
                         text = "Mobile / WhatsApp: $DEV_MOBILE_DISPLAY",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
+                    )
+                    Text(
+                        text = "App Version: ${BuildConfig.VERSION_NAME}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = AccentBlue
                     )
                     Spacer(Modifier.height(12.dp))
 

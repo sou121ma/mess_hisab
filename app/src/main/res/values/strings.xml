@@ -21,4 +21,10 @@
     <string name="btn_export_pdf">Export to PDF</string>
     <string name="developer_name">Developer: Soumajit Maity</string>
     <string name="help_me_message">আপনারা চাইলে আমাকে ₹5 থেকে ₹10 দিয়ে support করতে পারেন। আপনাদের ছোট্ট contribution আমাকে এই app আরও ভালো করতে সাহায্য করবে। ❤️</string>
+    <string name="btn_update_to_web">Update to Web</string>
+    <string name="status_uploading">Uploading...</string>
+    <string name="status_upload_success">Successfully Updated to Web</string>
+    <string name="status_upload_failed">Upload Failed – Please Try Again</string>
+    <string name="btn_sign_in_google">Sign in with Google</string>
+    <string name="btn_sign_out_google">Sign Out</string>
 </resources>
