@@ -1,0 +1,399 @@
+{
+  "app": "MesserHisab",
+  "schemaVersion": 1,
+  "exportedAt": 1796884621505,
+  "userProfile": {
+    "id": 1,
+    "name": "Soumajit Maity",
+    "mobileNumber": "7585081578",
+    "updatedAt": 1796884621505
+  },
+  "appSettings": {
+    "id": 1,
+    "theme": "LIGHT",
+    "currencySymbol": "₹",
+    "lastSelectedPeriodId": 1
+  },
+  "teamMembers": [
+    {
+      "id": 1,
+      "name": "Soumajit",
+      "initialBalance": "0",
+      "createdAt": 1796083200001,
+      "isActive": true
+    },
+    {
+      "id": 2,
+      "name": "Suraj",
+      "initialBalance": "0",
+      "createdAt": 1796083200002,
+      "isActive": true
+    },
+    {
+      "id": 3,
+      "name": "Suman",
+      "initialBalance": "0",
+      "createdAt": 1796083200003,
+      "isActive": true
+    },
+    {
+      "id": 4,
+      "name": "Pradip",
+      "initialBalance": "0",
+      "createdAt": 1796083200004,
+      "isActive": true
+    },
+    {
+      "id": 5,
+      "name": "Krishna",
+      "initialBalance": "0",
+      "createdAt": 1796083200005,
+      "isActive": true
+    },
+    {
+      "id": 6,
+      "name": "Sutanu",
+      "initialBalance": "0",
+      "createdAt": 1796083200006,
+      "isActive": true
+    }
+  ],
+  "mealPeriods": [
+    {
+      "id": 1,
+      "periodName": "December 2026",
+      "startDate": 1796083200000,
+      "endDate": 1798675200000,
+      "createdAt": 1796083200010
+    }
+  ],
+  "marketExpenses": [
+    {
+      "id": 1,
+      "periodId": 1,
+      "description": "চাল 2kg",
+      "amount": "60.00",
+      "paidByMemberId": 2,
+      "date": 1796083200000,
+      "notes": "",
+      "createdAt": 1796083200101
+    },
+    {
+      "id": 2,
+      "periodId": 1,
+      "description": "ডিম+মশলা",
+      "amount": "47.00",
+      "paidByMemberId": 2,
+      "date": 1796083200000,
+      "notes": "",
+      "createdAt": 1796083200102
+    },
+    {
+      "id": 3,
+      "periodId": 1,
+      "description": "মাছ + সবজি",
+      "amount": "246.00",
+      "paidByMemberId": 2,
+      "date": 1796169600000,
+      "notes": "",
+      "createdAt": 1796169600103
+    },
+    {
+      "id": 4,
+      "periodId": 1,
+      "description": "জল লঙ্কা টমেটো",
+      "amount": "50.00",
+      "paidByMemberId": 5,
+      "date": 1796169600000,
+      "notes": "",
+      "createdAt": 1796169600104
+    },
+    {
+      "id": 5,
+      "periodId": 1,
+      "description": "ফুলকপি",
+      "amount": "80.00",
+      "paidByMemberId": 4,
+      "date": 1796169600000,
+      "notes": "",
+      "createdAt": 1796169600105
+    },
+    {
+      "id": 6,
+      "periodId": 1,
+      "description": "চাল ডাল",
+      "amount": "84.00",
+      "paidByMemberId": 1,
+      "date": 1796256000000,
+      "notes": "",
+      "createdAt": 1796256000106
+    },
+    {
+      "id": 7,
+      "periodId": 1,
+      "description": "ফুলকপি",
+      "amount": "45.00",
+      "paidByMemberId": 4,
+      "date": 1796256000000,
+      "notes": "",
+      "createdAt": 1796256000107
+    },
+    {
+      "id": 8,
+      "periodId": 1,
+      "description": "তেল ডাল",
+      "amount": "74.00",
+      "paidByMemberId": 2,
+      "date": 1796342400000,
+      "notes": "",
+      "createdAt": 1796342400108
+    },
+    {
+      "id": 9,
+      "periodId": 1,
+      "description": "জল",
+      "amount": "30.00",
+      "paidByMemberId": 2,
+      "date": 1796428800000,
+      "notes": "",
+      "createdAt": 1796428800109
+    },
+    {
+      "id": 10,
+      "periodId": 1,
+      "description": "আলু পেঁয়াজ আদা",
+      "amount": "210.00",
+      "paidByMemberId": 5,
+      "date": 1796428800000,
+      "notes": "",
+      "createdAt": 1796428800110
+    },
+    {
+      "id": 11,
+      "periodId": 1,
+      "description": "soyabin চাল জল",
+      "amount": "110.00",
+      "paidByMemberId": 5,
+      "date": 1796515200000,
+      "notes": "",
+      "createdAt": 1796515200111
+    },
+    {
+      "id": 12,
+      "periodId": 1,
+      "description": "চাল আলু",
+      "amount": "94.00",
+      "paidByMemberId": 2,
+      "date": 1796515200000,
+      "notes": "",
+      "createdAt": 1796515200112
+    },
+    {
+      "id": 13,
+      "periodId": 1,
+      "description": "মাছ ওলকপি",
+      "amount": "90.00",
+      "paidByMemberId": 4,
+      "date": 1796515200000,
+      "notes": "",
+      "createdAt": 1796515200113
+    },
+    {
+      "id": 14,
+      "periodId": 1,
+      "description": "ওলকপি সরিষা",
+      "amount": "25.00",
+      "paidByMemberId": 5,
+      "date": 1796601600000,
+      "notes": "",
+      "createdAt": 1796601600114
+    },
+    {
+      "id": 15,
+      "periodId": 1,
+      "description": "মাছ",
+      "amount": "57.00",
+      "paidByMemberId": 6,
+      "date": 1796601600000,
+      "notes": "",
+      "createdAt": 1796601600115
+    },
+    {
+      "id": 16,
+      "periodId": 1,
+      "description": "পিয়াজ আদা রসুন",
+      "amount": "110.00",
+      "paidByMemberId": 1,
+      "date": 1796688000000,
+      "notes": "",
+      "createdAt": 1796688000116
+    },
+    {
+      "id": 17,
+      "periodId": 1,
+      "description": "বিন্স",
+      "amount": "40.00",
+      "paidByMemberId": 4,
+      "date": 1796688000000,
+      "notes": "",
+      "createdAt": 1796688000117
+    },
+    {
+      "id": 18,
+      "periodId": 1,
+      "description": "টমেটো লঙ্কা",
+      "amount": "30.00",
+      "paidByMemberId": 4,
+      "date": 1796688000000,
+      "notes": "",
+      "createdAt": 1796688000118
+    },
+    {
+      "id": 19,
+      "periodId": 1,
+      "description": "জল",
+      "amount": "30.00",
+      "paidByMemberId": 1,
+      "date": 1796774400000,
+      "notes": "",
+      "createdAt": 1796774400119
+    },
+    {
+      "id": 20,
+      "periodId": 1,
+      "description": "মাংস",
+      "amount": "120.00",
+      "paidByMemberId": 6,
+      "date": 1796774400000,
+      "notes": "",
+      "createdAt": 1796774400120
+    },
+    {
+      "id": 21,
+      "periodId": 1,
+      "description": "তেল",
+      "amount": "155.00",
+      "paidByMemberId": 4,
+      "date": 1796774400000,
+      "notes": "",
+      "createdAt": 1796774400121
+    }
+  ],
+  "mealEntries": [
+    {
+      "id": 1,
+      "periodId": 1,
+      "date": 1796083200000,
+      "mealSession": "DINNER",
+      "createdAt": 1796083200201
+    },
+    {
+      "id": 2,
+      "periodId": 1,
+      "date": 1796169600000,
+      "mealSession": "DINNER",
+      "createdAt": 1796169600202
+    },
+    {
+      "id": 3,
+      "periodId": 1,
+      "date": 1796256000000,
+      "mealSession": "DINNER",
+      "createdAt": 1796256000203
+    },
+    {
+      "id": 4,
+      "periodId": 1,
+      "date": 1796342400000,
+      "mealSession": "DINNER",
+      "createdAt": 1796342400204
+    },
+    {
+      "id": 5,
+      "periodId": 1,
+      "date": 1796428800000,
+      "mealSession": "DINNER",
+      "createdAt": 1796428800205
+    },
+    {
+      "id": 6,
+      "periodId": 1,
+      "date": 1796515200000,
+      "mealSession": "DINNER",
+      "createdAt": 1796515200206
+    },
+    {
+      "id": 7,
+      "periodId": 1,
+      "date": 1796601600000,
+      "mealSession": "DINNER",
+      "createdAt": 1796601600207
+    },
+    {
+      "id": 8,
+      "periodId": 1,
+      "date": 1796688000000,
+      "mealSession": "DINNER",
+      "createdAt": 1796688000208
+    },
+    {
+      "id": 9,
+      "periodId": 1,
+      "date": 1796774400000,
+      "mealSession": "DINNER",
+      "createdAt": 1796774400209
+    }
+  ],
+  "mealParticipants": [
+    { "id": 1, "mealEntryId": 1, "memberId": 1 },
+    { "id": 2, "mealEntryId": 1, "memberId": 2 },
+    { "id": 3, "mealEntryId": 1, "memberId": 3 },
+    { "id": 4, "mealEntryId": 1, "memberId": 4 },
+    { "id": 5, "mealEntryId": 1, "memberId": 5 },
+    { "id": 6, "mealEntryId": 1, "memberId": 6 },
+    { "id": 7, "mealEntryId": 2, "memberId": 1 },
+    { "id": 8, "mealEntryId": 2, "memberId": 2 },
+    { "id": 9, "mealEntryId": 2, "memberId": 3 },
+    { "id": 10, "mealEntryId": 2, "memberId": 4 },
+    { "id": 11, "mealEntryId": 2, "memberId": 5 },
+    { "id": 12, "mealEntryId": 2, "memberId": 6 },
+    { "id": 13, "mealEntryId": 3, "memberId": 1 },
+    { "id": 14, "mealEntryId": 3, "memberId": 2 },
+    { "id": 15, "mealEntryId": 3, "memberId": 3 },
+    { "id": 16, "mealEntryId": 3, "memberId": 4 },
+    { "id": 17, "mealEntryId": 3, "memberId": 5 },
+    { "id": 18, "mealEntryId": 3, "memberId": 6 },
+    { "id": 19, "mealEntryId": 4, "memberId": 1 },
+    { "id": 20, "mealEntryId": 4, "memberId": 2 },
+    { "id": 21, "mealEntryId": 4, "memberId": 3 },
+    { "id": 22, "mealEntryId": 4, "memberId": 4 },
+    { "id": 23, "mealEntryId": 4, "memberId": 5 },
+    { "id": 24, "mealEntryId": 4, "memberId": 6 },
+    { "id": 25, "mealEntryId": 5, "memberId": 1 },
+    { "id": 26, "mealEntryId": 5, "memberId": 2 },
+    { "id": 27, "mealEntryId": 5, "memberId": 3 },
+    { "id": 28, "mealEntryId": 5, "memberId": 4 },
+    { "id": 29, "mealEntryId": 5, "memberId": 5 },
+    { "id": 30, "mealEntryId": 5, "memberId": 6 },
+    { "id": 31, "mealEntryId": 6, "memberId": 1 },
+    { "id": 32, "mealEntryId": 6, "memberId": 2 },
+    { "id": 33, "mealEntryId": 6, "memberId": 3 },
+    { "id": 34, "mealEntryId": 6, "memberId": 4 },
+    { "id": 35, "mealEntryId": 6, "memberId": 5 },
+    { "id": 36, "mealEntryId": 6, "memberId": 6 },
+    { "id": 37, "mealEntryId": 7, "memberId": 1 },
+    { "id": 38, "mealEntryId": 7, "memberId": 2 },
+    { "id": 39, "mealEntryId": 7, "memberId": 3 },
+    { "id": 40, "mealEntryId": 7, "memberId": 4 },
+    { "id": 41, "mealEntryId": 7, "memberId": 5 },
+    { "id": 42, "mealEntryId": 7, "memberId": 6 },
+    { "id": 43, "mealEntryId": 8, "memberId": 1 },
+    { "id": 44, "mealEntryId": 8, "memberId": 3 },
+    { "id": 45, "mealEntryId": 8, "memberId": 5 },
+    { "id": 46, "mealEntryId": 8, "memberId": 6 },
+    { "id": 47, "mealEntryId": 9, "memberId": 1 },
+    { "id": 48, "mealEntryId": 9, "memberId": 5 },
+    { "id": 49, "mealEntryId": 9, "memberId": 6 }
+  ],
+  "exportedPdfs": []
+}
