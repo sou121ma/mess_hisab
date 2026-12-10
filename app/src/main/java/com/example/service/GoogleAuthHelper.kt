@@ -9,7 +9,6 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
-import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -60,6 +59,16 @@ object GoogleAuthHelper {
         return runCatching { Firebase.auth.currentUser }.getOrNull()
     }
 
+    private fun resolveWebClientId(context: Context): String? {
+        val resId = context.resources.getIdentifier(
+            "default_web_client_id",
+            "string",
+            context.packageName
+        )
+        if (resId == 0) return null
+        return runCatching { context.getString(resId) }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
+
     /**
      * Silent auto sign-in for returning users who previously authorized Google Sign-In.
      * Never blocks offline functionality when no authorized credential exists.
@@ -69,7 +78,7 @@ object GoogleAuthHelper {
         val existing = runCatching { Firebase.auth.currentUser }.getOrNull()
         if (existing != null) return existing
 
-        val webClientId = runCatching { context.getString(R.string.default_web_client_id) }.getOrNull()
+        val webClientId = resolveWebClientId(context)
         if (webClientId.isNullOrBlank()) return null
 
         val credentialManager = CredentialManager.create(context)
@@ -121,7 +130,7 @@ object GoogleAuthHelper {
         if (!isFirebaseReady(context)) {
             return Result.failure(IllegalStateException("Firebase is not initialized"))
         }
-        val webClientId = runCatching { context.getString(R.string.default_web_client_id) }.getOrNull()
+        val webClientId = resolveWebClientId(context)
         if (webClientId.isNullOrBlank()) {
             return Result.failure(IllegalStateException("Google Sign-In client ID not configured"))
         }
